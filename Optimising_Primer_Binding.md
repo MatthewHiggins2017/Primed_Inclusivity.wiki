@@ -3,7 +3,11 @@
 
 ------------------
 
-***Under Development***
+***Under Development / To Do***
+
+* Add in the fact that surrounding region is taken into consideration to enable accurate score calculation when sliding across the window
+
+------------------
 
 **Aim** = *The aim of this section is to highlight how Primed Inclusivity determines the specific primer binding site in the presence of genetic variants.*
 
@@ -138,4 +142,4 @@ For each complex, we iterative over each nucleotide of the primer in the 5' to 3
 Score = (A x C) - (B x M1) - (C x M2) - (D x M3) - (E x M4)
 ```
 
-The primer-template complex with the highest score is subsequently carried forward. 
+The primer-template complex with the highest score is subsequently carried forward.
