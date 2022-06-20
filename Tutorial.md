@@ -1,21 +1,23 @@
 # **PrimedInclusivity Tutorial**
 
-------------------
-
-**Note** - *This page is under development.*
 
 -------------------
 Brainstorming stages (Delete When Ready)
-
-* Expand each file section to highlight why each file is required etc and link back to an explanation of the paper.
-
-* Expand results section to provide a full break down of the variant sites identified and highlight the mismatches found.
 
 * Highlight why CE is needed in the variable name.  
 
 -----------------------
 
+**Summary**
+
 The following tutorial will walk through the assessment of an RPA primer set and the creation of custom modules. A copy of all files created during this tutorial can be found at **Tutorial Files**
+
+**Note** - *This page is under development.*
+
+
+-----------------------
+
+# **Analysis Preparation**
 
 
 First we shall create a new directory and download the relevant target sequence (VirusA) and associated multi-sample VCF representing known population diversity.
@@ -24,9 +26,9 @@ First we shall create a new directory and download the relevant target sequence 
 mkdir PI_Tutorial
 cd ./PI_Tutorial
 
-wget <githublink> # Fasta Sequence
-wget <githublink> # VCF
-wget <githublink> # VCF Index
+wget https://github.com/MatthewHiggins2017/Primed_Inclusivity/blob/master/Tutorial/VirusA.fasta
+wget https://github.com/MatthewHiggins2017/Primed_Inclusivity/blob/master/Tutorial/Target.vcf.gz
+wget https://github.com/MatthewHiggins2017/Primed_Inclusivity/blob/master/Tutorial/Target.vcf.gz.tbi
 
 ```
 
@@ -34,20 +36,40 @@ To define the primer set of interest please create the following files:
 
 
 **Primers.csv**
+
+```
+nano Primers.csv
+```
+
+
 ```
 PrimerID,PrimerSeq,BindingChromo,BindingSite,Sense
 FP_1,CTCAGTTTGCCTGTTTTACAGGTTCGCGAC,VirusA,310,+
 RP_1,GATCGGCGCCGTAACTATGGCCACCAGCTC,VirusA,653,-
 ```
 
+The primers file is a CSV made up of 5 columns. The PrimedID, which should be unique for each primer. The primer sequence in the 5'-3' direction. The chromosome which the primer binds to following nomenclautre in target fasta file (Virus A). The binding of the first nucleotide in each primer, assuming target fasta is (+) sense, as such this will correspond typically to the 5' end of the forward primer and the 3' end of the reverse primer. Finally, the primers sense relative to the target fasta sequence provided (Virus A).    
+
+
 **Sets.csv**
+
+```
+nano Sets.csv
+```
+
+
 ```
 SetID,Primers_Included
 Tutorial_Set_1,FP_1:RP_1
 ```
 
+The sets CSV file is made up of two columns. The first specifies the set specific ID which should be unique for each entry. The second column informs PrimedInclusivity what primers are associated with each set, using the unique PrimedIDs seperated by a colon.
 
-Now the relavent primer set and target of interest have been defined we can take a closer look at the multi-sample VCF to be utilised.
+
+
+**VCF**
+
+Now the relavent primer set and target of interest have been defined we can take a closer look at the multi-sample VCF to be utilised, which captures the genetic variation in VirusA.
 
 ```
 ##fileformat=VCFv4.1
@@ -63,7 +85,112 @@ VirusA	662	.	GGC	GGGC	60	.	QSTART=70;QSTRAND=+	GT	./.	./.	./.	./.	1/1	1/1	./.	./
 
 ```
 
-From the VCF file we can see that across the 12 samples included, two variant sites. An 3bp deletion which overlaps with the forward primer binding site and a 1bp deletion which overlaps with the reverese primer binding site. As such for both the forward and reverse primers we would expect two binding site variants to exist within in the population.
+From the VCF file we can see that across the 12 samples included, two variant sites. An 3bp deletion which overlaps with the forward primer binding site and a 1bp deletion which overlaps with the reverese primer binding site. As such for both the forward and reverse primers we would expect two binding site variants to exist within in the population. In total we observed that 4 out of the 12 samples, will contain binding site variants and as such the complementary binding ratio should equal 0.66.
+
+
+**Representation Guide JSON**
+
+Lets assume that Virus A has only been found in England and Wales and the reported incidence is that for every 1 person infected in Wales, 4 are infected in England (20:80 split). However, the 12 samples defined in our VCF have been evenly collected between England and Wales so respectively 6 for each country. As such we can account for the discrepancy in the known distribution of VirusA and the samples we have in our VCF file by creating a representation json file as outlined below.  
+
+
+```
+nano RepGuide.jsons
+```
+
+
+```
+{"Representation":
+
+  { "RepTags": {"Country": {"England":80,
+                            "Wales":20}},
+
+
+   "SampleTags": {"Sample_1": {"Country":"Wales"},
+
+                 "Sample_2": {"Country": "Wales"},
+
+                 "Sample_3": {"Country": "Wales"},
+
+				 "Sample_4": {"Country":"Wales"},
+
+                 "Sample_5": {"Country": "Wales"},
+
+                 "Sample_6": {"Country": "Wales"},
+
+				 "Sample_7": {"Country":"England"},
+
+                 "Sample_8": {"Country": "England"},
+
+                 "Sample_9": {"Country": "England"},
+
+				 "Sample_10": {"Country":"England"},
+
+                 "Sample_11": {"Country": "England"},
+
+                 "Sample_12": {"Country": "England"},
+
+                }
+
+  }
+}
+```
+
+Now we have define the representation file, together with the VCF file we can make a manual deduction regarding the expected adjusted complementary binding ratio. All samples which contain binding site variants were identified in Wales. As such we would expect the adjusted population wide complementary binding ratio to change from 0.66 to 0.80 accounting for the difference in incidence.
+
+-----------------------------------------
+
+# **Quick Run Analysis**
+
+Now we have all our files prepared we can run our first analysis, using default conditions. In addition, due to the manual inspection earlier we can deduce
+
+
+To validate this we can run through our first PrimedInlcusivity analysis, following the commands below.
+
+
+
+```
+
+# First configure PrimedInclusivity to ensure it is running under default settings
+python PIConfig -D
+
+
+# Next create the output directory
+mkdir Tutorial_Run_1_Output
+
+
+# Finally run the PrimedInclusivity command, defining the files generated above.
+
+python PrimedInclusivity -i Tutorial_Run_1 \
+                        -v Target.vcf.gz \
+                        -t VirusA.fasta \
+                        -p Primers.csv \
+                        -s Sets.csv \
+                        -o Tutorial_Run_1_Output/ \
+                        -OG Output_Guide.json
+                        -OT A
+
+```
+
+On analysis completion we can inspect the output file generated. The unadjusted and adjusted values should match our earlier manual deductions of 0.66 and 0.8 respectively.
+
+```
+nano Tutorial_Run_1_Output/Tutorial_Run_1_Sets.csv
+```
+
+```
+
+SetID,Primers_Included,Unadjusted_PB,Adjusted_PB
+Tutorial_Set_1,FP_1:RP_1,0.66,0.80
+
+```
+
+It is worth familiarising yourself with the other files in the Tutorial_Run_1_Output directory to see a full breakdown of the analysis completed.
+
+----------------------------------------------------------
+
+# **Adding Custom Modules**
+
+
 
 
 **Custom Module Addition**
