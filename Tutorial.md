@@ -1,11 +1,5 @@
 # **PrimedInclusivity Tutorial**
 
-
--------------------
-Brainstorming stages (Delete When Ready)
-
-* Highlight why CE is needed in the variable name.  
-
 -----------------------
 
 **Summary**
@@ -147,7 +141,7 @@ python PrimedInclusivity -i Tutorial_Run_1 \
                         -p Primers.csv \
                         -s Sets.csv \
                         -o Tutorial_Run_1_Output/ \
-                        -OG Output_Guide.json
+                        -RG RepGuide.json \
                         -OT A
 
 ```
@@ -161,25 +155,25 @@ nano Tutorial_Run_1_Output/Tutorial_Run_1_Sets.csv
 ```
 
 SetID,Primers_Included,Unadjusted_PB,Adjusted_PB
-Tutorial_Set_1,FP_1:RP_1,0.66,0.80
+Tutorial_Set_1,FP_1:RP_1,0.66,0.86
 
 ```
 
-It is worth familiarising yourself with the other files in the Tutorial_Run_1_Output directory to see a full breakdown of the analysis completed.
+It is worth familiarising yourself with the other files in the Tutorial_Run_1_Output directory to see a full breakdown of the analysis completed and the structure of intermediate files.
 
 ----------------------------------------------------------
 
 # **Adding Custom Modules**
 
 
-
-
 **Custom Module Addition**
 
-Beyond simply classifying the presence or absence of complete complementarity, we could expand the assessment by including a minimum length threshold, regarding complementary binding for the primer-teplate complex assuming it is 3' anchored. This is typically ~18bp for RPA reaction. As such we can add custom classification and output modules to be used in the relative engines.
+Beyond simply classifying the presence or absence of complete complementarity, we could expand the assessment by including a minimum length threshold, regarding complementary binding for the primer-template complex assuming it is 3' anchored. This is typically ~18bp for RPA reaction as defined in literature. As such we can add custom classification and output modules to be used in the relative engines.
 
 
-Create a new python file to define the new classification module.
+
+
+First we need to create a new python file to define the new classification module.
 
 
 ```
@@ -187,7 +181,7 @@ nano MinLenClassification.py
 
 ```
 
-Subsequently copy and paste the code below into the new module. <Provide breakdown of code and why CE_ nomeclature is necessary>
+Subsequently copy and paste the code below into the new module. Note all custom custom classifications must start with CE_ and will take the same 2 input parameters of the Primer Seq and Optimal Binding Dictionary (See optimal binding dictionary).
 
 
 ```
@@ -196,6 +190,8 @@ Subsequently copy and paste the code below into the new module. <Provide breakdo
 
 # Function to capture length of primer from the 3' terminus binding
 # desired target site, terminating with 3 or more adjacent mismatches.
+
+
 def CE_MinLenCapture(PrimerSeq, OptimialBindingDict):
 
 	# Extract binding array, and strip possible leading mismatches from
@@ -230,7 +226,6 @@ Now we have defined the classification module which will add an entry to the cla
 nano MinLenOutput.py
 ```
 
-
 ```
 
 def MinLen(ClassificationKeys, MinLenGuide, SC):
@@ -252,13 +247,15 @@ def MinLen(ClassificationKeys, MinLenGuide, SC):
 
 After defining the relevant custom modules we can need to add these modules to the PrimedInclusivity tool. To do this we first have to create a config json file as follows:
 
-**Note** - Remeber to exchange the Local Path to PrimedInclusivity as defined in the json file.
+
 
 
 ```
 nano Tutorial_PIConfigVal.json
 
 ```
+
+**Note** - Remember to exchange the Local Path to PrimedInclusivity as defined in the json file.
 
 
 ```
@@ -371,7 +368,7 @@ After inspecting the log file to confirm the analysis run successfull, take a fe
 
 ```
 SetID,Primers_Included,Unadjusted_RS,Adjusted_RS,Unadjusted_PB,Adjusted_PB
-Tutorial_Set_1,FP_1:RP_1,0.6666666666666666,0.6666666666666666,0.6666666666666666,0.6666666666666666
+Tutorial_Set_1,FP_1:RP_1,0.66,0.86,0.66,0.86
 
 
 ```

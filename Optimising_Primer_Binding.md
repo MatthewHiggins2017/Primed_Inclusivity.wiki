@@ -5,6 +5,9 @@
 
 ***Under Development / To Do***
 
+
+* Add in what the optimal binding dictionary output looks like and why this is necessary.
+
 * Add in the fact that surrounding region is taken into consideration to enable accurate score calculation when sliding across the window
 
 ------------------
