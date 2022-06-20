@@ -10,7 +10,7 @@ Brainstorming stages (Delete When Ready)
 
 **Summary**
 
-The following tutorial will walk through the assessment of an RPA primer set and the creation of custom modules. A copy of all files created during this tutorial can be found at **Tutorial Files**
+The following tutorial will walk through the assessment of an RPA primer set and the creation of custom modules. A copy of all files created during this tutorial can be found at **Tutorial Files**. This tutorial has specifically been designed to simply the analysis, to demonstrate clearly the logic behind each step.
 
 **Note** - *This page is under development.*
 
@@ -100,52 +100,33 @@ nano RepGuide.jsons
 
 ```
 {"Representation":
-
   { "RepTags": {"Country": {"England":80,
                             "Wales":20}},
-
-
    "SampleTags": {"Sample_1": {"Country":"Wales"},
-
                  "Sample_2": {"Country": "Wales"},
-
                  "Sample_3": {"Country": "Wales"},
-
-				 "Sample_4": {"Country":"Wales"},
-
+                 "Sample_4": {"Country":"Wales"},
                  "Sample_5": {"Country": "Wales"},
-
                  "Sample_6": {"Country": "Wales"},
-
-				 "Sample_7": {"Country":"England"},
-
+                 "Sample_7": {"Country":"England"},
                  "Sample_8": {"Country": "England"},
-
                  "Sample_9": {"Country": "England"},
-
-				 "Sample_10": {"Country":"England"},
-
+                 "Sample_10": {"Country":"England"},
                  "Sample_11": {"Country": "England"},
+                 "Sample_12": {"Country": "England"}}}}
 
-                 "Sample_12": {"Country": "England"},
-
-                }
-
-  }
-}
 ```
 
-Now we have define the representation file, together with the VCF file we can make a manual deduction regarding the expected adjusted complementary binding ratio. All samples which contain binding site variants were identified in Wales. As such we would expect the adjusted population wide complementary binding ratio to change from 0.66 to 0.80 accounting for the difference in incidence.
+Now we have define the representation file, together with the VCF file we can make a manual deduction regarding the expected adjusted complementary binding ratio. All samples which contain binding site variants were identified in Wales (4 out of 6), making the wales specific complementary binding ratio 0.33. In comparison, no alternative binding sites were identified in samples from England and as such the country specific complementary binding ratio is 1.00. As such we would expect the adjusted population wide complementary binding ratio to be equal to (0.20 * 0.33) + (0.80 * 1.00) = 0.87 when accounting for the difference in incidence.
 
 -----------------------------------------
 
 # **Quick Run Analysis**
 
-Now we have all our files prepared we can run our first analysis, using default conditions. In addition, due to the manual inspection earlier we can deduce
+Now we have all our files prepared we can run our first analysis, using default conditions. In addition, due to the manual inspection earlier we can deduce.
 
 
 To validate this we can run through our first PrimedInlcusivity analysis, following the commands below.
-
 
 
 ```
